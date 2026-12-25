@@ -1,0 +1,31 @@
+name: Import site files
+on:
+  push:
+    paths:
+      - .github/workflows/import.yml
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify and commit
+        run: |
+          set -e
+          mkdir -p images
+          curl -fsSL https://theflyestnomad.netlify.app/index.html -o index.html
+          curl -fsSL https://theflyestnomad.netlify.app/images/logo.png -o images/logo.png
+          curl -fsSL https://theflyestnomad.netlify.app/images/portrait.webp -o images/portrait.webp
+          sed -i '/\/\.netlify\/scripts\/hud/d' index.html
+          printf '%s\n' \
+            "2b9b9b753f9dc7630b0d97ea7b33c374c832107dca5c33a9387a1d60d42ed2b7  index.html" \
+            "2fd8690fb692ae328dd8c3ecf7b9a84eaa5e43df2bc5d50d956e96d88c77b565  images/logo.png" \
+            "4f16aa854d059b1f5fa24c2b903541a5bedcee81fe60f6c1197cefb7785cc372  images/portrait.webp" \
+            | sha256sum -c -
+          git rm -q .github/workflows/import.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add The Flyest Nomad media kit site files"
+          git push
