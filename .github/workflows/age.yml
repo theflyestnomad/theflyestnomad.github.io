@@ -1,0 +1,23 @@
+name: Fix age total
+on:
+  push:
+    paths:
+      - .github/workflows/age.yml
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Edit, verify and commit
+        run: |
+          set -e
+          sed -i 's|<span>45+</span><span>12.1%</span></div><div class="track"><div class="fill" style="width:12.1%">|<span>45+</span><span>11.2%</span></div><div class="track"><div class="fill" style="width:11.2%">|' index.html
+          echo "2a5497ef8c1da89d47c80cf76257dc8034a89cc71d6d8cb1c17150a4a882a3ac  index.html" | sha256sum -c -
+          git rm -q .github/workflows/age.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Set 45+ audience to 11.2% so ages total 100%"
+          git push
