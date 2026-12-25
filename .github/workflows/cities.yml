@@ -1,0 +1,23 @@
+name: Add Los Angeles
+on:
+  push:
+    paths:
+      - .github/workflows/cities.yml
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Edit, verify and commit
+        run: |
+          set -e
+          sed -i 's|<span>3. London</span>|<span>3. Los Angeles</span><span>4. London</span>|' index.html
+          echo "9e3d99b95f9a610867d9a2d29442f3bde9eaec13b7c617fb4e77a9067b7b395a  index.html" | sha256sum -c -
+          git rm -q .github/workflows/cities.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Los Angeles to top cities"
+          git push
